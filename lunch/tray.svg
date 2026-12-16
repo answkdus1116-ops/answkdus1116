@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef1f4"/>
+      <stop offset=".5" stop-color="#c9d0d8"/>
+      <stop offset="1" stop-color="#e6eaee"/>
+    </linearGradient>
+    <linearGradient id="well" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f9fb"/>
+      <stop offset="1" stop-color="#d7dee5"/>
+    </linearGradient>
+  </defs>
+  <!-- 식판 바탕 (직접 그린 그림) -->
+  <rect x="6" y="6" width="1188" height="788" rx="70" fill="url(#steel)" stroke="#8a949e" stroke-width="8"/>
+  <!-- 밥 칸 -->
+  <rect x="50" y="50" width="480" height="700" rx="200" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <!-- 반찬 칸 (가운데가 반으로 나뉜 칸) -->
+  <rect x="580" y="50" width="240" height="350" rx="60" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <rect x="580" y="450" width="240" height="300" rx="60" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <!-- 국 칸 -->
+  <rect x="870" y="50" width="280" height="700" rx="140" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <!-- 식판 아래 연결 나사 장식 -->
+  <circle cx="600" cy="790" r="0"/>
+</svg>

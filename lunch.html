@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#e9f5fc">
+<title>오늘의 급식</title>
+<script src="guard.js"></script>
+<link rel="stylesheet" href="playkit.css">
+<script src="playkit.js"></script>
+<style>
+  body{background:#eef7fc;}
+  .lunch-wrap{flex:1;min-height:0;width:100%;overflow:auto;padding:12px 4vw 8px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .date-line{font-size:clamp(20px,3.6vw,28px);color:#1d4a66;background:#fff;border-radius:999px;padding:6px 20px;box-shadow:0 4px 10px rgba(20,60,90,.15);}
+  .none-msg{font-size:clamp(18px,3vw,24px);color:#1d4a66;background:#fff8e6;border:3px dashed #ffb03b;border-radius:18px;padding:12px 18px;text-align:center;}
+
+  /* 급식판 : 밥 · 국 · 반찬(가운데가 반으로 나뉨). 식판은 lunch/tray.svg 그림 */
+  .tray{position:relative;width:100%;max-width:900px;box-sizing:border-box;aspect-ratio:1200 / 800;background:url(lunch/tray.svg) center/100% 100% no-repeat;}
+  .cell{position:absolute;border-radius:24px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7);}
+  .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .cell .nm{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.94);color:#1d4a66;border-radius:999px;padding:4px 14px;font-size:clamp(18px,3.4vw,28px);font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.2);}
+  .cell .cr{position:absolute;right:6px;bottom:2px;font-size:10px;color:#fff;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 5px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cell.empty{display:flex;align-items:center;justify-content:center;color:#8a97a3;font-size:clamp(16px,2.8vw,22px);background:transparent;box-shadow:none;}
+  .cell.empty::before{content:"";}
+  .cell.card{display:flex;align-items:center;justify-content:center;background:linear-gradient(#fffdf6,#fff1d6);}
+  .cell.card .big{font-size:clamp(22px,4.4vw,38px);font-weight:700;color:#7a4f22;text-align:center;padding:10px;line-height:1.25;word-break:keep-all;}
+  #cRice{left:4.1667%;top:6.25%;width:40%;height:87.5%;}
+  #cSide1{left:48.333%;top:6.25%;width:20%;height:43.75%;}
+  #cSide2{left:48.333%;top:56.25%;width:20%;height:37.5%;}
+  #cSoup{left:72.5%;top:6.25%;width:23.333%;height:87.5%;}
+  .cell.side .nm{font-size:clamp(15px,2.6vw,22px);}
+
+  /* 그 밖의 음식 */
+  .extra{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+  .extra:empty{display:none;}
+  .extra span{background:#fff;border:3px solid #7fd3ff;border-radius:999px;padding:4px 14px;font-size:clamp(17px,3vw,22px);color:#1d4a66;}
+
+  /* 식단 붙여넣기 */
+  #paste{width:min(640px,100%);background:#fff;border-radius:22px;padding:14px;box-shadow:0 8px 18px rgba(20,60,90,.18);display:flex;flex-direction:column;gap:10px;box-sizing:border-box;}
+  #paste[hidden]{display:none;}
+  #paste label{font-size:17px;color:#1d4a66;}
+  #pasteText{width:100%;min-height:150px;font-size:17px;font-family:inherit;border:3px solid #cfe3ef;border-radius:14px;padding:10px;box-sizing:border-box;resize:vertical;}
+  #dayPick{font-size:18px;padding:6px 10px;border:3px solid #cfe3ef;border-radius:12px;font-family:inherit;}
+  .paste-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .paste-row .pk-big{flex:1;min-width:140px;}
+
+  /* 사진 출처 (작게) */
+  .src-foot{font-size:12px;color:#4b7085;text-align:center;line-height:1.5;padding:4px 10px 10px;}
+  .src-foot a{color:#2f7fc1;}
+</style>
+</head>
+<body>
+
+<div class="pk-top">
+  <a class="pk-icon" href="index.html" title="목록으로">←</a>
+  <div class="pk-say" id="pkSay">오늘의 급식을 보아요</div>
+  <button class="pk-icon" id="btnSpeak" title="다시 듣기">🔊</button>
+</div>
+
+<div class="pk-stage">
+  <div class="lunch-wrap" id="wrap">
+    <div class="date-line" id="dateLine"></div>
+
+    <div id="noneMsg" class="none-msg" hidden>
+      이 날짜의 식단을 찾지 못했어요.<br>아래 <b>식단 넣기</b>에서 식단표를 붙여넣어 주세요.
+    </div>
+
+    <div class="tray" id="tray" role="img" aria-label="급식판">
+      <div class="cell" id="cRice"></div>
+      <div class="cell side" id="cSide1"></div>
+      <div class="cell side" id="cSide2"></div>
+      <div class="cell" id="cSoup"></div>
+    </div>
+
+    <div class="extra" id="extra"></div>
+
+    <section id="paste" hidden>
+      <label for="pasteText">식단표 글자를 여기에 붙여넣어 주세요 (날짜 줄 아래에 메뉴가 있으면 돼요)</label>
+      <textarea id="pasteText" placeholder="예)&#10;12/16(수) 흰밥, 미역국, 제육볶음, 배추김치, 오이무침, 우유&#10;12/17(목) 잡곡밥, 된장찌개, 돈까스, 깍두기, 바나나"></textarea>
+      <div class="paste-row">
+        <label for="dayPick">보실 날짜</label>
+        <input type="date" id="dayPick">
+      </div>
+      <div class="paste-row">
+        <button class="pk-big ok" id="btnApply">✅ 이 식단 보기</button>
+        <button class="pk-big" id="btnClear">🗑️ 지우기</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="pk-bottom">
+  <button class="pk-big" id="btnPaste">📋 식단 넣기</button>
+</div>
+
+<div class="src-foot">
+  사진: 식판 사진 <a href="https://commons.wikimedia.org/wiki/File:A_South_Korean_school_lunch.jpg" target="_blank" rel="noopener">570cjk (CC BY-SA 3.0)</a> ·
+  밥·김치·제육볶음·오이무침·미역국 칸 사진은 같은 사진에서 잘라 씀<br>
+  자세한 출처는 <code>lunch/README.md</code>
+</div>
+
+<script>
+/* =========================================================
+   오늘의 급식
+   - 식단표 글자를 붙여넣으면, 날짜에 맞는 줄의 메뉴를 찾아요.
+   - 밥 칸 · 국 칸 · 반찬 두 칸에 음식 사진을 놓아요. 사진이 없는 음식은 이름 카드로 보여요.
+   - 식단은 이 기기(브라우저)에만 저장돼요.
+   ========================================================= */
+const KEY_TEXT = 'pk-lunch-text';
+
+/* 음식 사진 목록 : 이름에 k 중 하나가 들어 있으면 f 사진을 써요 (not 이 들어 있으면 제외) */
+const FOODS = [
+  { k:['된장'],            f:'doenjang', cr:'스물셋 · CC BY 4.0' },
+  { k:['김치'], not:['찌개','국'], f:'kimchi', cr:'570cjk · CC BY-SA 3.0' },
+  { k:['제육','불고기'],    f:'jeyuk',    cr:'570cjk · CC BY-SA 3.0' },
+  { k:['오이'],            f:'cucumber', cr:'570cjk · CC BY-SA 3.0' },
+  { k:['미역'],            f:'miyeok',   cr:'570cjk · CC BY-SA 3.0' },
+  { k:['닭','치킨'],        f:'chicken',  cr:'Startandstar · CC0' },
+  { k:['밥'],              f:'rice',     cr:'570cjk · CC BY-SA 3.0' },
+  { k:['우유'],            f:'milk',     cr:'nist6dh · CC BY-SA 2.0' },
+  { k:['빵'],              f:'bread',    cr:'Teuobk · CC BY 2.0' },
+  { k:['바나나'],           f:'banana',   cr:'Don & Janet Beasley · CC BY-SA 2.0' },
+  { k:['사과'],            f:'apple',    cr:'Abhijit Tembhekar · CC BY 2.0' },
+  { k:['주스'],            f:'juice',    cr:'chrismetcalfTV · CC BY 2.0' },
+  { k:['과자'],            f:'chips',    cr:'espensorvik · CC BY 2.0' }
+];
+const SKIP = ['조식','중식','석식','메뉴','구분','날짜','kcal','칼로리','영양','알레르기'];
+
+const $ = id => document.getElementById(id);
+let items = [];               /* 오늘 메뉴 이름들 */
+let dayStr = '';              /* yyyy-mm-dd */
+
+/* ---------- 날짜 ---------- */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function parseDay(s){ const p = s.split('-'); return { y:+p[0], m:+p[1], d:+p[2] }; }
+
+/* 줄 안에서 날짜를 찾아요. 찾으면 {y,m,d,rest}  (y 는 없을 수도 있어요) */
+function findDate(line){
+  let m;
+  m = line.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+  if(m) return { y:+m[1], m:+m[2], d:+m[3], rest: line.replace(m[0], ' ') };
+  m = line.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+  if(m) return { y:null, m:+m[1], d:+m[2], rest: line.replace(m[0], ' ') };
+  m = line.match(/(^|[^\d.])(\d{1,2})\s*[.\/]\s*(\d{1,2})(?![\d.])/);
+  if(m) return { y:null, m:+m[2], d:+m[3], rest: line.replace(m[0], m[1] + ' ') };
+  return null;
+}
+function isDayValid(x){ return x && x.m >= 1 && x.m <= 12 && x.d >= 1 && x.d <= 31; }
+
+/* 식단표 글자에서 해당 날짜의 메뉴 줄을 모아요. 날짜 줄이 하나도 없으면 null */
+function menuLines(text, day){
+  const lines = text.split(/\r?\n/);
+  let any = false, on = false, out = [];
+  for(const raw of lines){
+    const f = findDate(raw);
+    if(isDayValid(f)){
+      any = true;
+      if(f.m === day.m && f.d === day.d){ on = true; out.push(f.rest); }
+      else on = false;
+    }else if(on){
+      out.push(raw);
+    }
+  }
+  return any ? out : null;
+}
+
+/* 메뉴 줄을 음식 이름 목록으로 나눠요 (알레르기 번호 · 특수 기호 정리) */
+function toItems(lines){
+  const names = [];
+  for(const line of lines){
+    for(let t of line.split(/[,，、\/·•|\t;]+/)){
+      t = t.replace(/\([^)]*\)/g, ' ')      /* (1.5.6.) 같은 번호 */
+           .replace(/\[[^\]]*\]/g, ' ')
+           .replace(/[*※]/g, ' ')
+           .replace(/\s+/g, ' ').trim();
+      if(!t || t.length > 20) continue;
+      if(/^[\d.\-\s]+$/.test(t)) continue;
+      if(SKIP.some(s => t.includes(s))) continue;
+      if(/^[월화수목금토일]요일?$/.test(t)) continue;
+      if(names.indexOf(t) === -1) names.push(t);
+    }
+  }
+  return names;
+}
+
+/* ---------- 급식판에 놓기 ---------- */
+function photoFor(name){
+  for(const F of FOODS){
+    if(F.not && F.not.some(n => name.includes(n))) continue;
+    if(F.k.some(k => name.includes(k))) return F;
+  }
+  return null;
+}
+
+function arrange(names){
+  const left = names.slice();
+  const take = (re) => {
+    const i = left.findIndex(n => re.test(n));
+    return i >= 0 ? left.splice(i, 1)[0] : null;
+  };
+  const rice = take(/밥|죽|빵/);
+  const soup = take(/국|찌개|탕|수프|스프|국물/);
+  const side1 = take(/./);
+  const side2 = take(/./);
+  return { rice, soup, side1, side2, extra: left };
+}
+
+function fillCell(el, name, big){
+  el.innerHTML = '';
+  if(!name){
+    el.className = el.className.replace(/\s*empty/g, '') + ' empty';
+    el.textContent = big ? '' : '없어요';
+    return;
+  }
+  const F = photoFor(name);
+  if(F){
+    const img = document.createElement('img');
+    img.src = 'lunch/photo/' + F.f + '.jpg';
+    img.alt = name;
+    img.onerror = () => { fillCardOf(el, name); };
+    el.appendChild(img);
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = name; el.appendChild(nm);
+    const cr = document.createElement('div'); cr.className = 'cr'; cr.textContent = '사진 ' + F.cr; el.appendChild(cr);
+  }else{
+    fillCardOf(el, name);
+  }
+}
+function fillCardOf(el, name){
+  el.innerHTML = '';
+  el.className = el.className.replace(/\s*(empty|card)/g, '') + ' card';
+  const b = document.createElement('div'); b.className = 'big'; b.textContent = name;
+  el.appendChild(b);
+}
+
+function render(){
+  const day = parseDay(dayStr);
+  $('dateLine').textContent = day.m + '월 ' + day.d + '일 급식';
+  const a = arrange(items);
+  const tray = $('tray');
+  const none = items.length === 0;
+  $('noneMsg').hidden = !none;
+  tray.style.visibility = none ? 'hidden' : 'visible';
+  if(!none){
+    fillCell($('cRice'), a.rice, false);
+    fillCell($('cSoup'), a.soup, false);
+    fillCell($('cSide1'), a.side1, false);
+    fillCell($('cSide2'), a.side2, false);
+    if(!a.rice) $('cRice').classList.add('empty');
+  }
+  const ex = $('extra');
+  ex.innerHTML = '';
+  a.extra.forEach(n => { const s = document.createElement('span'); s.textContent = n; ex.appendChild(s); });
+
+  if(!none){
+    const names = [a.rice, a.soup, a.side1, a.side2].concat(a.extra).filter(Boolean);
+    PK.say('오늘 급식은 ' + names.join(', ') + ' 이에요');
+  }else{
+    PK.say('이 날짜의 식단을 찾지 못했어요. 식단을 넣어 주세요');
+  }
+}
+
+/* 붙여넣은 글자로 메뉴를 다시 계산 */
+function applyText(text){
+  const day = parseDay(dayStr);
+  let lines = menuLines(text, day);
+  if(lines === null){
+    /* 날짜 줄이 없으면 붙여넣은 글자 전체를 오늘 메뉴로 봐요 */
+    lines = text.trim() ? [text] : [];
+  }
+  items = toItems(lines);
+  render();
+}
+
+/* ---------- 버튼 ---------- */
+function saveText(text){ try{ localStorage.setItem(KEY_TEXT, text); }catch(e){} }
+function loadText(){ try{ return localStorage.getItem(KEY_TEXT) || ''; }catch(e){ return ''; } }
+
+function openPaste(){
+  $('paste').hidden = false;
+  $('dayPick').value = dayStr;
+  $('pasteText').focus();
+  PK.tell('식단표 글자를 붙여넣고, 이 식단 보기를 눌러요');
+}
+
+$('btnPaste').addEventListener('click', () => { PK.beep('tap'); openPaste(); });
+$('btnApply').addEventListener('click', () => {
+  const text = $('pasteText').value;
+  if(!text.trim()){ PK.beep('hint'); PK.say('식단표 글자를 먼저 붙여넣어 주세요'); return; }
+  if($('dayPick').value) dayStr = $('dayPick').value;
+  saveText(text);
+  PK.beep('good');
+  applyText(text);
+  $('paste').hidden = true;
+});
+$('btnClear').addEventListener('click', () => {
+  $('pasteText').value = '';
+  saveText('');
+  items = []; render();
+});
+$('btnSpeak').addEventListener('click', () => {
+  PK.beep('tap');
+  if(items.length) PK.say('오늘 급식은 ' + items.join(', ') + ' 이에요');
+  else PK.say('식단을 넣어 주세요');
+});
+$('dayPick').addEventListener('change', () => {
+  if($('dayPick').value){ dayStr = $('dayPick').value; applyText($('pasteText').value || loadText()); }
+});
+
+/* ---------- 시작 ---------- */
+dayStr = todayStr();
+$('dayPick').value = dayStr;
+const saved = loadText();
+$('pasteText').value = saved;
+if(saved){ applyText(saved); }
+else { items = []; render(); openPaste(); }
+</script>
+</body>
+</html>
