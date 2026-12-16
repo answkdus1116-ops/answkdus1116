@@ -148,7 +148,7 @@ const EN = {
   '고기':'meat','참치':'tuna','연근':'lotus root','깍두기':'radish kimchi','피자':'pizza',
   '치킨':'fried chicken','국수':'noodle','파스타':'pasta','스파게티':'spaghetti','과일':'fruit'
 };
-const PHOTO_KEY = 'pk-lunch-photos-v4';
+const PHOTO_KEY = 'pk-lunch-photos-v5';
 let photoMemo = null;
 const pendingPhoto = {};
 let photoQueue = Promise.resolve();
@@ -185,8 +185,9 @@ async function wikiApi(host, params){
    예) 갑오징어무국 → 무국 → 국(맑은 국) / 칼슘찹쌀밥 → 밥 / 닭떡갈비구이 → 구이
    정확한 문서가 없으면 이 종류의 대표 문서 사진을 써요. */
 const CAT = {
-  '국':'맑은국', '찌개':'찌개', '탕':'설렁탕', '전':'파전', '볶음':'볶음', '무침':'콩나물무침', '나물':'숙주나물',
-  '조림':'조림', '장조림':'장조림', '구이':'구이', '튀김':'튀김', '찜':'갈비찜', '전골':'전골', '죽':'죽',
+  /* 볶음·구이·찜은 대표 사진이 한 가지 특정 요리라서 여러 메뉴에 같은 사진이 나와 뺐어요 */
+  '국':'맑은국', '찌개':'찌개', '탕':'설렁탕', '전':'파전', '무침':'콩나물무침', '나물':'숙주나물',
+  '조림':'조림', '장조림':'장조림', '튀김':'튀김', '전골':'전골', '죽':'죽',
   '밥':'밥', '덮밥':'덮밥', '국수':'잔치국수', '칼국수':'칼국수', '수제비':'수제비', '냉면':'냉면', '우동':'우동',
   '샐러드':'샐러드', '김치':'배추김치', '장아찌':'장아찌', '젓갈':'젓갈', '만두':'만두', '어묵':'어묵',
   '순대':'순대', '소시지':'소시지', '햄':'햄', '빵':'빵', '과일':'과일', '주스':'주스', '우유':'우유'
@@ -196,7 +197,12 @@ function headCandidates(name){
   const out = [];
   const add = t => { if(t && !out.includes(t)) out.push(t); };
   add(name); add(ALT[name]);
-  for(let i = 1; i < name.length - 1; i++) add(name.slice(i));   /* 뒤쪽 낱말 (2글자 이상) */
+  /* 뒤쪽 낱말 (2글자 이상). 볶음·구이·찜 문서는 특정 요리 사진이라 여기서도 쓰지 않아요 */
+  const GENERIC_OUT = ['볶음', '구이', '찜'];
+  for(let i = 1; i < name.length - 1; i++){
+    const s = name.slice(i);
+    if(!GENERIC_OUT.includes(s)) add(s);
+  }
   const key = Object.keys(CAT).filter(k => name.endsWith(k)).sort((a, b) => b.length - a.length)[0];
   if(key) add(CAT[key]);
   return out;
