@@ -148,7 +148,7 @@ const EN = {
   '고기':'meat','참치':'tuna','연근':'lotus root','깍두기':'radish kimchi','피자':'pizza',
   '치킨':'fried chicken','국수':'noodle','파스타':'pasta','스파게티':'spaghetti','과일':'fruit'
 };
-const PHOTO_KEY = 'pk-lunch-photos-v3';
+const PHOTO_KEY = 'pk-lunch-photos-v4';
 let photoMemo = null;
 const pendingPhoto = {};
 let photoQueue = Promise.resolve();
@@ -181,16 +181,29 @@ async function wikiApi(host, params){
   if(data.error) throw new Error(data.error.code);
   return data;
 }
-/* 1순위: 한국어 위키백과 — 음식 문서를 찾고, 문서의 대표 사진(자유 이용)을 가져와요 */
+/* 본질 단어 : 음식 이름의 뒤쪽 단어가 그 음식의 종류예요. 앞 단어(재료·곁들임)는 뒤 단어에 묻어가요.
+   예) 갑오징어무국 → 무국 → 국(맑은 국) / 칼슘찹쌀밥 → 밥 / 닭떡갈비구이 → 구이
+   정확한 문서가 없으면 이 종류의 대표 문서 사진을 써요. */
+const CAT = { '국':'맑은국', '찌개':'찌개', '탕':'탕', '전':'전', '볶음':'볶음', '무침':'콩나물무침',
+              '조림':'조림', '구이':'구이', '튀김':'튀김', '샐러드':'샐러드', '밥':'밥' };
+/* 한국어 위키백과에서 차례로 찾을 문서 제목 : 음식 이름 전체 → 뒤쪽 낱말(긴 것부터) → 본질 단어의 대표 문서 */
+function headCandidates(name){
+  const out = [];
+  const add = t => { if(t && !out.includes(t)) out.push(t); };
+  add(name); add(ALT[name]);
+  for(let i = 1; i < name.length - 1; i++) add(name.slice(i));   /* 뒤쪽 낱말 (2글자 이상) */
+  const key = Object.keys(CAT).filter(k => name.endsWith(k)).sort((a, b) => b.length - a.length)[0];
+  if(key) add(CAT[key]);
+  return out;
+}
+/* 1순위: 한국어 위키백과 — 제목이 정확히 맞는 문서의 대표 사진(자유 이용)을 가져와요 */
 async function fetchKorean(name){
-  const cands = [name, ALT[name]].filter(Boolean).map(normKo);
-  const s = await wikiApi('ko.wikipedia.org', 'action=query&list=search&srlimit=5&srsearch=' + encodeURIComponent(name));
-  const hits = (s.query && s.query.search) || [];
-  for(const h of hits.slice(0, 3)){
-    /* 문서 제목이 음식 이름 전체를 담고 있어야 해요 (닭떡갈비구이 → 닭갈비 처럼 낱말만 맞는 문서는 제외) */
-    if(!cands.some(c => normKo(h.title).includes(c))) continue;
-    const pi = await wikiApi('ko.wikipedia.org', 'action=query&prop=pageimages&piprop=name&titles=' + encodeURIComponent(h.title));
-    const pg = Object.values((pi.query && pi.query.pages) || {})[0];
+  const cands = headCandidates(name);
+  const titles = cands.map(encodeURIComponent).join('%7C');
+  const data = await wikiApi('ko.wikipedia.org', 'action=query&prop=pageimages&piprop=name&titles=' + titles);
+  const pages = Object.values((data.query && data.query.pages) || {});
+  for(const cand of cands){
+    const pg = pages.find(p => p.title === cand);
     if(!pg || !pg.pageimage) continue;
     const ii = await wikiApi('ko.wikipedia.org', 'action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&titles=' + encodeURIComponent('File:' + pg.pageimage));
     const pf = Object.values((ii.query && ii.query.pages) || {})[0];
