@@ -148,18 +148,23 @@ const EN = {
   '고기':'meat','참치':'tuna','연근':'lotus root','깍두기':'radish kimchi','피자':'pizza',
   '치킨':'fried chicken','국수':'noodle','파스타':'pasta','스파게티':'spaghetti','과일':'fruit'
 };
-const PHOTO_KEY = 'pk-lunch-photos';
+const PHOTO_KEY = 'pk-lunch-photos-v2';
 let photoMemo = null;
 const pendingPhoto = {};
 let photoQueue = Promise.resolve();
+/* 같은 음식의 다른 표기 (위키백과 문서 제목과 맞추기) */
+const ALT = { '돈까스':'돈가스', '달걀말이':'계란말이', '돈가스':'돈까스' };
+/* 영어로 찾을 때 요리법 낱말은 제목에 없어도 돼요 */
+const METHOD = ['stir fried', 'seasoned', 'braised'];
 
-function englishTerms(name){
+function matchedKeys(name){
   let rest = name, out = [];
   Object.keys(EN).sort((a, b) => b.length - a.length).forEach(ko => {
-    if(rest.includes(ko)){ out.push(EN[ko]); rest = rest.split(ko).join(' '); }
+    if(rest.includes(ko)){ out.push(ko); rest = rest.split(ko).join(' '); }
   });
   return out;
 }
+function englishTerms(name){ return matchedKeys(name).map(k => EN[k]); }
 function photoCache(){
   if(!photoMemo){ try{ photoMemo = JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}'); }catch(e){ photoMemo = {}; } }
   return photoMemo;
@@ -168,24 +173,52 @@ function savePhotoCache(){ try{ localStorage.setItem(PHOTO_KEY, JSON.stringify(p
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const plain = s => (s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-async function fetchCommons(terms){
-  const q = encodeURIComponent(terms.join(' '));
-  const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + q +
-    '&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*';
-  const res = await fetch(url);
+/* 자유 이용 사진이면 칸에 쓸 정보를, 아니면 null */
+function licenseOk(ii){
+  if(!ii || !ii.thumburl) return null;
+  const ext = ii.extmetadata || {};
+  const lic = plain(ext.LicenseShortName && ext.LicenseShortName.value);
+  if(!/CC0|Public domain|CC BY/i.test(lic) || /NC|ND/i.test(lic)) return null;
+  return { u: ii.thumburl, p: ii.descriptionurl, c: plain(ext.Artist && ext.Artist.value).slice(0, 60) || '작가 미상', l: lic };
+}
+async function wikiApi(host, params){
+  const res = await fetch('https://' + host + '/w/api.php?' + params + '&format=json&origin=*');
   const data = await res.json();
   if(data.error) throw new Error(data.error.code);
+  return data;
+}
+/* 1순위: 한국어 위키백과 — 음식 문서를 찾고, 문서의 대표 사진(자유 이용)을 가져와요 */
+async function fetchKorean(name){
+  const keys = matchedKeys(name);
+  const need = (keys.length ? keys : [name]).concat(keys.map(k => ALT[k]).filter(Boolean));
+  const s = await wikiApi('ko.wikipedia.org', 'action=query&list=search&srlimit=5&srsearch=' + encodeURIComponent(name));
+  const hits = (s.query && s.query.search) || [];
+  for(const h of hits.slice(0, 3)){
+    if(!need.some(k => h.title.includes(k))) continue;          /* 문서 제목에 음식 이름이 있어야 해요 */
+    const pi = await wikiApi('ko.wikipedia.org', 'action=query&prop=pageimages&piprop=name&titles=' + encodeURIComponent(h.title));
+    const pg = Object.values((pi.query && pi.query.pages) || {})[0];
+    if(!pg || !pg.pageimage) continue;
+    const ii = await wikiApi('ko.wikipedia.org', 'action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&titles=' + encodeURIComponent('File:' + pg.pageimage));
+    const pf = Object.values((ii.query && ii.query.pages) || {})[0];
+    const got = licenseOk(pf && pf.imageinfo && pf.imageinfo[0]);
+    if(got) return got;
+  }
+  return null;
+}
+/* 2순위: 공용 저장소(영어 검색) — 검색어의 주재료 낱말이 제목에 있어야 해요 */
+async function fetchCommons(terms){
+  const q = encodeURIComponent(terms.join(' '));
+  const data = await wikiApi('commons.wikimedia.org', 'action=query&generator=search&gsrsearch=' + q +
+    '&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640');
   const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
   pages.sort((a, b) => a.index - b.index);
+  const need = terms.filter(t => !METHOD.includes(t));
+  const req = need.length ? need : terms;
   for(const p of pages){
-    const ii = p.imageinfo && p.imageinfo[0];
-    if(!ii || !ii.thumburl) continue;
     const title = p.title.replace(/^File:/, '').toLowerCase();
-    if(!terms.some(t => title.includes(t.toLowerCase()))) continue;   /* 검색어가 제목에 있어야 해요 */
-    const ext = ii.extmetadata || {};
-    const lic = plain(ext.LicenseShortName && ext.LicenseShortName.value);
-    if(!/CC0|Public domain|CC BY/i.test(lic) || /NC|ND/i.test(lic)) continue;   /* 자유 이용만 */
-    return { u: ii.thumburl, p: ii.descriptionurl, c: plain(ext.Artist && ext.Artist.value).slice(0, 60) || '작가 미상', l: lic };
+    if(!req.every(t => title.includes(t.toLowerCase()))) continue;
+    const got = licenseOk(p.imageinfo && p.imageinfo[0]);
+    if(got) return got;
   }
   return null;
 }
@@ -196,11 +229,13 @@ function webPhoto(name){
   if(name in cache) return Promise.resolve(cache[name]);
   if(pendingPhoto[name]) return pendingPhoto[name];
   const terms = englishTerms(name);
-  if(!terms.length) return Promise.resolve(null);
-  const job = photoQueue.then(() => sleep(1200)).then(() => fetchCommons(terms)).then(
-    info => { cache[name] = info; savePhotoCache(); return info; },
-    () => null          /* 네트워크 오류는 저장하지 않아서 다음에 다시 찾아요 */
-  ).finally(() => { delete pendingPhoto[name]; });
+  const job = photoQueue.then(() => sleep(1200))
+    .then(() => fetchKorean(name))
+    .then(info => info || (terms.length ? fetchCommons(terms) : null))
+    .then(
+      info => { cache[name] = info; savePhotoCache(); return info; },
+      () => null          /* 네트워크 오류는 저장하지 않아서 다음에 다시 찾아요 */
+    ).finally(() => { delete pendingPhoto[name]; });
   photoQueue = job.then(() => {});
   pendingPhoto[name] = job;
   return job;
