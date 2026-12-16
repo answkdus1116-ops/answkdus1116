@@ -15,7 +15,7 @@
   .date-line{font-size:clamp(20px,3.6vw,28px);color:#1d4a66;background:#fff;border-radius:999px;padding:6px 20px;box-shadow:0 4px 10px rgba(20,60,90,.15);}
   .none-msg{font-size:clamp(18px,3vw,24px);color:#1d4a66;background:#fff8e6;border:3px dashed #ffb03b;border-radius:18px;padding:12px 18px;text-align:center;}
 
-  /* 급식판 : 밥 · 국 · 반찬(가운데가 반으로 나뉨). 식판은 lunch/tray.svg 그림 */
+  /* 급식판 : 밥 · 국 · 반찬 네 칸(가운데 2 x 2). 식판은 lunch/tray.svg 그림 */
   .tray{position:relative;width:100%;max-width:900px;box-sizing:border-box;aspect-ratio:1200 / 800;background:url(lunch/tray.svg) center/100% 100% no-repeat;}
   .cell{position:absolute;border-radius:24px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7);}
   .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
@@ -25,11 +25,16 @@
   .cell.empty::before{content:"";}
   .cell.card{display:flex;align-items:center;justify-content:center;background:linear-gradient(#fffdf6,#fff1d6);}
   .cell.card .big{font-size:clamp(22px,4.4vw,38px);font-weight:700;color:#7a4f22;text-align:center;padding:10px;line-height:1.25;word-break:keep-all;}
-  #cRice{left:4.1667%;top:6.25%;width:40%;height:87.5%;}
-  #cSide1{left:48.333%;top:6.25%;width:20%;height:43.75%;}
-  #cSide2{left:48.333%;top:56.25%;width:20%;height:37.5%;}
+  #cRice{left:4.1667%;top:6.25%;width:30%;height:87.5%;}
+  #cSide1{left:35.833%;top:6.25%;width:16.667%;height:43%;}
+  #cSide2{left:54.167%;top:6.25%;width:16.667%;height:43%;}
+  #cSide3{left:35.833%;top:50.75%;width:16.667%;height:43%;}
+  #cSide4{left:54.167%;top:50.75%;width:16.667%;height:43%;}
   #cSoup{left:72.5%;top:6.25%;width:23.333%;height:87.5%;}
-  .cell.side .nm{font-size:clamp(15px,2.6vw,22px);}
+  /* 반찬 칸은 작아서 이름이 여러 줄로 줄바꿈돼요 */
+  .cell.side .nm{left:4%;right:4%;bottom:6%;transform:none;white-space:normal;text-align:center;line-height:1.1;padding:3px 4px;font-size:clamp(12px,2.3vw,20px);}
+  .cell.side .cr{font-size:8px;padding:0 3px;}
+  .cell.side .big{font-size:clamp(13px,2.4vw,24px);padding:4px;word-break:break-all;}
 
   /* 그 밖의 음식 */
   .extra{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
@@ -70,6 +75,8 @@
       <div class="cell" id="cRice"></div>
       <div class="cell side" id="cSide1"></div>
       <div class="cell side" id="cSide2"></div>
+      <div class="cell side" id="cSide3"></div>
+      <div class="cell side" id="cSide4"></div>
       <div class="cell" id="cSoup"></div>
     </div>
 
@@ -104,7 +111,7 @@
 /* =========================================================
    오늘의 급식
    - 식단표 글자를 붙여넣으면, 날짜에 맞는 줄의 메뉴를 찾아요.
-   - 밥 칸 · 국 칸 · 반찬 두 칸에 음식 사진을 놓아요. 사진이 없는 음식은 이름 카드로 보여요.
+   - 밥 칸 · 국 칸 · 반찬 네 칸에 음식 사진을 놓아요. 사진이 없는 음식은 이름 카드로 보여요.
    - 식단은 이 기기(브라우저)에만 저장돼요.
    ========================================================= */
 const KEY_TEXT = 'pk-lunch-text';
@@ -206,7 +213,9 @@ function arrange(names){
   const soup = take(/국|찌개|탕|수프|스프|국물/);
   const side1 = take(/./);
   const side2 = take(/./);
-  return { rice, soup, side1, side2, extra: left };
+  const side3 = take(/./);
+  const side4 = take(/./);
+  return { rice, soup, side1, side2, side3, side4, extra: left };
 }
 
 function fillCell(el, name, big){
@@ -249,6 +258,8 @@ function render(){
     fillCell($('cSoup'), a.soup, false);
     fillCell($('cSide1'), a.side1, false);
     fillCell($('cSide2'), a.side2, false);
+    fillCell($('cSide3'), a.side3, false);
+    fillCell($('cSide4'), a.side4, false);
     if(!a.rice) $('cRice').classList.add('empty');
   }
   const ex = $('extra');
@@ -256,7 +267,7 @@ function render(){
   a.extra.forEach(n => { const s = document.createElement('span'); s.textContent = n; ex.appendChild(s); });
 
   if(!none){
-    const names = [a.rice, a.soup, a.side1, a.side2].concat(a.extra).filter(Boolean);
+    const names = [a.rice, a.soup, a.side1, a.side2, a.side3, a.side4].concat(a.extra).filter(Boolean);
     PK.say('오늘 급식은 ' + names.join(', ') + ' 이에요');
   }else{
     PK.say('이 날짜의 식단을 찾지 못했어요. 식단을 넣어 주세요');

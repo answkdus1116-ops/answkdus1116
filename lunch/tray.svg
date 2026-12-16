@@ -13,10 +13,12 @@
   <!-- 식판 바탕 (직접 그린 그림) -->
   <rect x="6" y="6" width="1188" height="788" rx="70" fill="url(#steel)" stroke="#8a949e" stroke-width="8"/>
   <!-- 밥 칸 -->
-  <rect x="50" y="50" width="480" height="700" rx="200" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
-  <!-- 반찬 칸 (가운데가 반으로 나뉜 칸) -->
-  <rect x="580" y="50" width="240" height="350" rx="60" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
-  <rect x="580" y="450" width="240" height="300" rx="60" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <rect x="50" y="50" width="360" height="700" rx="160" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <!-- 반찬 칸 4개 (2 x 2) -->
+  <rect x="430" y="50" width="200" height="344" rx="50" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <rect x="650" y="50" width="200" height="344" rx="50" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <rect x="430" y="406" width="200" height="344" rx="50" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
+  <rect x="650" y="406" width="200" height="344" rx="50" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
   <!-- 국 칸 -->
   <rect x="870" y="50" width="280" height="700" rx="140" fill="url(#well)" stroke="#8a949e" stroke-width="6"/>
   <!-- 식판 아래 연결 나사 장식 -->
