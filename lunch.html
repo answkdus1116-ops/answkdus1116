@@ -15,8 +15,9 @@
   .date-line{font-size:clamp(20px,3.6vw,28px);color:#1d4a66;background:#fff;border-radius:999px;padding:6px 20px;box-shadow:0 4px 10px rgba(20,60,90,.15);}
   .none-msg{font-size:clamp(18px,3vw,24px);color:#1d4a66;background:#fff8e6;border:3px dashed #ffb03b;border-radius:18px;padding:12px 18px;text-align:center;}
 
-  /* 급식판 : 밥 · 국 · 반찬 네 칸(가운데 2 x 2). 식판은 lunch/tray.svg 그림 */
-  .tray{position:relative;width:100%;max-width:900px;box-sizing:border-box;aspect-ratio:1200 / 800;background:url(lunch/tray.svg) center/100% 100% no-repeat;}
+  /* 급식판 : 실제 빈 식판 사진(lunch/tray-photo.jpg) 위에 칸을 맞춰 놓아요.
+     위쪽 작은 칸 3개 = 반찬, 아래 큰 칸 = 밥(왼쪽) · 국(오른쪽). 칸 위치는 사진 비율(%) */
+  .tray{position:relative;width:100%;max-width:900px;box-sizing:border-box;aspect-ratio:580 / 340;background:url(lunch/tray-photo.jpg) center/100% 100% no-repeat;border-radius:24px;}
   .cell{position:absolute;border-radius:24px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7);}
   .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
   .cell .nm{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.94);color:#1d4a66;border-radius:999px;padding:4px 14px;font-size:clamp(18px,3.4vw,28px);font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.2);}
@@ -25,12 +26,11 @@
   .cell.empty::before{content:"";}
   .cell.card{display:flex;align-items:center;justify-content:center;background:linear-gradient(#fffdf6,#fff1d6);}
   .cell.card .big{font-size:clamp(22px,4.4vw,38px);font-weight:700;color:#7a4f22;text-align:center;padding:10px;line-height:1.25;word-break:keep-all;}
-  #cRice{left:4.1667%;top:6.25%;width:30%;height:87.5%;}
-  #cSide1{left:35.833%;top:6.25%;width:16.667%;height:43%;}
-  #cSide2{left:54.167%;top:6.25%;width:16.667%;height:43%;}
-  #cSide3{left:35.833%;top:50.75%;width:16.667%;height:43%;}
-  #cSide4{left:54.167%;top:50.75%;width:16.667%;height:43%;}
-  #cSoup{left:72.5%;top:6.25%;width:23.333%;height:87.5%;}
+  #cRice{left:9.5%;top:44.1%;width:40.5%;height:45.6%;border-radius:22px;}
+  #cSoup{left:51.7%;top:44.1%;width:40.5%;height:45.6%;border-radius:22px;}
+  #cSide1{left:10.9%;top:14.7%;width:27.1%;height:27.9%;border-radius:18px;}
+  #cSide2{left:62.9%;top:13.2%;width:26.7%;height:27.9%;border-radius:18px;}
+  #cSide3{left:38.8%;top:14.7%;width:23.3%;height:30.9%;border-radius:50%;}
   /* 반찬 칸은 작아서 이름이 여러 줄로 줄바꿈돼요 */
   .cell.side .nm{left:4%;right:4%;bottom:6%;transform:none;white-space:normal;text-align:center;line-height:1.1;padding:3px 4px;font-size:clamp(12px,2.3vw,20px);}
   .cell.side .cr{font-size:8px;padding:0 3px;}
@@ -76,7 +76,6 @@
       <div class="cell side" id="cSide1"></div>
       <div class="cell side" id="cSide2"></div>
       <div class="cell side" id="cSide3"></div>
-      <div class="cell side" id="cSide4"></div>
       <div class="cell" id="cSoup"></div>
     </div>
 
@@ -102,8 +101,8 @@
 </div>
 
 <div class="src-foot">
-  사진: 식판 사진 <a href="https://commons.wikimedia.org/wiki/File:A_South_Korean_school_lunch.jpg" target="_blank" rel="noopener">570cjk (CC BY-SA 3.0)</a> ·
-  밥·김치·제육볶음·오이무침·미역국 칸 사진은 같은 사진에서 잘라 씀<br>
+  사진: 빈 식판 <a href="https://commons.wikimedia.org/wiki/File:Food_tray_1.jpg" target="_blank" rel="noopener">국립국어원 (CC BY-SA 2.0 kr)</a> ·
+  밥·김치·제육볶음·오이무침·미역국 칸 사진은 <a href="https://commons.wikimedia.org/wiki/File:A_South_Korean_school_lunch.jpg" target="_blank" rel="noopener">570cjk (CC BY-SA 3.0)</a>에서 잘라 씀<br>
   자세한 출처는 <code>lunch/README.md</code>
 </div>
 
@@ -111,7 +110,7 @@
 /* =========================================================
    오늘의 급식
    - 식단표 글자를 붙여넣으면, 날짜에 맞는 줄의 메뉴를 찾아요.
-   - 밥 칸 · 국 칸 · 반찬 네 칸에 음식 사진을 놓아요. 사진이 없는 음식은 이름 카드로 보여요.
+   - 밥 칸 · 국 칸 · 반찬 세 칸에 음식 사진을 놓아요. 사진이 없는 음식은 이름 카드로 보여요.
    - 식단은 이 기기(브라우저)에만 저장돼요.
    ========================================================= */
 const KEY_TEXT = 'pk-lunch-text';
@@ -133,6 +132,79 @@ const FOODS = [
   { k:['과자'],            f:'chips',    cr:'espensorvik · CC BY 2.0' }
 ];
 const SKIP = ['조식','중식','석식','메뉴','구분','날짜','kcal','칼로리','영양','알레르기'];
+
+/* 목록에 없는 음식은 위키미디어 공용 저장소(Wikimedia Commons)에서 실시간으로 찾아요.
+   한글 낱말을 영어로 바꿔서 검색하고, 자유 이용(CC0 · 공개 도메인 · CC BY 계열) 사진만 써요.
+   찾은 결과는 이 기기에 저장해요. */
+const EN = {
+  '계란말이':'omelette','달걀말이':'omelette','계란':'egg','달걀':'egg',
+  '돈까스':'tonkatsu','돈가스':'tonkatsu','떡볶이':'tteokbokki','김치':'kimchi',
+  '브로콜리':'broccoli','새우':'shrimp','볶음':'stir fried','콩나물':'bean sprout',
+  '시금치':'spinach','감자':'potato','조림':'braised','무침':'seasoned','된장':'doenjang',
+  '찌개':'stew','미역':'seaweed','닭':'chicken','불고기':'bulgogi','어묵':'fish cake',
+  '라면':'ramen','잡채':'japchae','비빔밥':'bibimbap','카레':'curry','샐러드':'salad',
+  '치즈':'cheese','우유':'milk','빵':'bread','햄':'ham','소시지':'sausage','두부':'tofu',
+  '당근':'carrot','양배추':'cabbage','오이':'cucumber','호박':'zucchini','무':'radish',
+  '고기':'meat','참치':'tuna','연근':'lotus root','깍두기':'radish kimchi','피자':'pizza',
+  '치킨':'fried chicken','국수':'noodle','파스타':'pasta','스파게티':'spaghetti','과일':'fruit'
+};
+const PHOTO_KEY = 'pk-lunch-photos';
+let photoMemo = null;
+const pendingPhoto = {};
+let photoQueue = Promise.resolve();
+
+function englishTerms(name){
+  let rest = name, out = [];
+  Object.keys(EN).sort((a, b) => b.length - a.length).forEach(ko => {
+    if(rest.includes(ko)){ out.push(EN[ko]); rest = rest.split(ko).join(' '); }
+  });
+  return out;
+}
+function photoCache(){
+  if(!photoMemo){ try{ photoMemo = JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}'); }catch(e){ photoMemo = {}; } }
+  return photoMemo;
+}
+function savePhotoCache(){ try{ localStorage.setItem(PHOTO_KEY, JSON.stringify(photoCache())); }catch(e){} }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const plain = s => (s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+async function fetchCommons(terms){
+  const q = encodeURIComponent(terms.join(' '));
+  const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + q +
+    '&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*';
+  const res = await fetch(url);
+  const data = await res.json();
+  if(data.error) throw new Error(data.error.code);
+  const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+  pages.sort((a, b) => a.index - b.index);
+  for(const p of pages){
+    const ii = p.imageinfo && p.imageinfo[0];
+    if(!ii || !ii.thumburl) continue;
+    const title = p.title.replace(/^File:/, '').toLowerCase();
+    if(!terms.some(t => title.includes(t.toLowerCase()))) continue;   /* 검색어가 제목에 있어야 해요 */
+    const ext = ii.extmetadata || {};
+    const lic = plain(ext.LicenseShortName && ext.LicenseShortName.value);
+    if(!/CC0|Public domain|CC BY/i.test(lic) || /NC|ND/i.test(lic)) continue;   /* 자유 이용만 */
+    return { u: ii.thumburl, p: ii.descriptionurl, c: plain(ext.Artist && ext.Artist.value).slice(0, 60) || '작가 미상', l: lic };
+  }
+  return null;
+}
+
+/* 한 번에 하나씩, 1.2초 간격으로 불러와요 (공용 저장소의 요청 제한 피하기) */
+function webPhoto(name){
+  const cache = photoCache();
+  if(name in cache) return Promise.resolve(cache[name]);
+  if(pendingPhoto[name]) return pendingPhoto[name];
+  const terms = englishTerms(name);
+  if(!terms.length) return Promise.resolve(null);
+  const job = photoQueue.then(() => sleep(1200)).then(() => fetchCommons(terms)).then(
+    info => { cache[name] = info; savePhotoCache(); return info; },
+    () => null          /* 네트워크 오류는 저장하지 않아서 다음에 다시 찾아요 */
+  ).finally(() => { delete pendingPhoto[name]; });
+  photoQueue = job.then(() => {});
+  pendingPhoto[name] = job;
+  return job;
+}
 
 const $ = id => document.getElementById(id);
 let items = [];               /* 오늘 메뉴 이름들 */
@@ -214,12 +286,12 @@ function arrange(names){
   const side1 = take(/./);
   const side2 = take(/./);
   const side3 = take(/./);
-  const side4 = take(/./);
-  return { rice, soup, side1, side2, side3, side4, extra: left };
+  return { rice, soup, side1, side2, side3, extra: left };
 }
 
 function fillCell(el, name, big){
   el.innerHTML = '';
+  el.dataset.food = name || '';
   if(!name){
     el.className = el.className.replace(/\s*empty/g, '') + ' empty';
     el.textContent = big ? '' : '없어요';
@@ -235,8 +307,25 @@ function fillCell(el, name, big){
     const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = name; el.appendChild(nm);
     const cr = document.createElement('div'); cr.className = 'cr'; cr.textContent = '사진 ' + F.cr; el.appendChild(cr);
   }else{
+    /* 목록에 없으면 이름 카드를 먼저 보이고, 공용 저장소에서 사진을 찾으면 바꿔요 */
     fillCardOf(el, name);
+    webPhoto(name).then(info => {
+      if(info && el.dataset.food === name) fillWebPhoto(el, name, info);
+    });
   }
+}
+function fillWebPhoto(el, name, info){
+  el.innerHTML = '';
+  el.className = el.className.replace(/\s*(empty|card)/g, '');
+  const img = document.createElement('img');
+  img.src = info.u;
+  img.alt = name;
+  img.onerror = () => { fillCardOf(el, name); };
+  el.appendChild(img);
+  const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = name; el.appendChild(nm);
+  const cr = document.createElement('a'); cr.className = 'cr'; cr.href = info.p; cr.target = '_blank'; cr.rel = 'noopener';
+  cr.textContent = '사진 ' + info.c + ' · ' + info.l;
+  el.appendChild(cr);
 }
 function fillCardOf(el, name){
   el.innerHTML = '';
@@ -259,7 +348,6 @@ function render(){
     fillCell($('cSide1'), a.side1, false);
     fillCell($('cSide2'), a.side2, false);
     fillCell($('cSide3'), a.side3, false);
-    fillCell($('cSide4'), a.side4, false);
     if(!a.rice) $('cRice').classList.add('empty');
   }
   const ex = $('extra');
@@ -267,7 +355,7 @@ function render(){
   a.extra.forEach(n => { const s = document.createElement('span'); s.textContent = n; ex.appendChild(s); });
 
   if(!none){
-    const names = [a.rice, a.soup, a.side1, a.side2, a.side3, a.side4].concat(a.extra).filter(Boolean);
+    const names = [a.rice, a.soup, a.side1, a.side2, a.side3].concat(a.extra).filter(Boolean);
     PK.say('오늘 급식은 ' + names.join(', ') + ' 이에요');
   }else{
     PK.say('이 날짜의 식단을 찾지 못했어요. 식단을 넣어 주세요');
