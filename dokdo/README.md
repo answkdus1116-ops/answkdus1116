@@ -56,8 +56,22 @@
 독도 바다에 실제로 사는 11종만 나옵니다.
 살오징어·독도새우·돌돔·자리돔·방어·문어·소라·전복·성게·불가사리·바다거북
 
-그림(이모지)으로 나오는 추가 친구 : 쥐치·볼락·돌기해삼·유착나무돌산호·미역·다시마
-(사진과 누끼가 아직 없어서 이모지로 나옵니다. 사진을 준비하면 `img`·`cut`·`photo` 를 채워 주세요.)
+### 추가 친구 (사진)
+배경이 복잡해서 누끼를 따지 않고, 사진을 **둥근 모서리로 잘라** 헤엄치는 그림(`cut/`)으로 썼습니다. 정보창·도감에는 원본 사진(`photo/`)을 씁니다.
+
+| 생물 | 파일 | 라이선스 | 만든 이 | 원본 |
+|---|---|---|---|---|
+| 쥐치 | photo/jwichi.jpg · cut/jwichi.png | CC BY 4.0 | Izuzuki | [SenUmaduraHagiAd.jpg](https://commons.wikimedia.org/wiki/File:SenUmaduraHagiAd.jpg) (말쥐치 · 같은 쥐치과) |
+| 볼락 | photo/bollak.jpg · cut/bollak.png | CC0 | Scott Loarie | [Sebastes 117865.jpg](https://commons.wikimedia.org/wiki/File:Sebastes_117865.jpg) (볼락속) |
+| 돌기해삼 | photo/haesam.jpg · cut/haesam.png | CC BY-SA 2.0 | harum.koh | [Japan sea animal, Apostichopus japonicus.jpg](https://commons.wikimedia.org/wiki/File:Japan_sea_animal,_Apostichopus_japonicus.jpg) |
+| 유착나무돌산호 | photo/yuchak.jpg · cut/yuchak.png | CC BY 2.0 | arthurmlee1 | [Dendrophyllia.jpg](https://commons.wikimedia.org/wiki/File:Dendrophyllia.jpg) (나무돌산호속) |
+| 미역 | photo/miyeok.jpg · cut/miyeok.png | CC BY 3.0 | division, CSIRO | [CSIRO ScienceImage 867 Undaria pinnatifida](https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_867_Undaria_pinnatifida_Japanese_kelp.jpg) |
+| 다시마 | photo/dasima.jpg · cut/dasima.png | CC0 | freddy an | [Dasima 2.jpg](https://commons.wikimedia.org/wiki/File:Dasima_2.jpg) (말린 다시마) |
+
+- 쥐치 사진은 같은 쥐치과인 **말쥐치**입니다. 쥐치 사진을 찾으면 교체해 주세요.
+- 볼락 사진은 수족관에서 찍은 볼락속 물고기입니다.
+- 돌기해삼·유착나무돌산호·미역·다시마 사진은 같은 종이 아닌 가까운 종일 수 있습니다.
+- 미역·돌기해삼은 바닥에 붙어서 살랑살랑 흔들립니다 (`anchor:true`).
 
 괭이갈매기는 독도의 새이지만 바닷속에 살지 않아 낚을 대상에서 뺐습니다.
 대신 배경 그림 속 하늘에서 날고 있습니다.
