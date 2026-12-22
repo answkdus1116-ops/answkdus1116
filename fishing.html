@@ -640,13 +640,13 @@ const SPECIES = [
   { key:'v', kind:'emoji', e:'🐠', name:'볼락', size:1.0, mul:1, w:8, face:-1,
     info:["📍 독도 바위 틈 가까이에 살아요","🐠 눈이 크고 몸빛이 붉은 편이에요"],
     fact:'바위 틈에 숨어서 살아요.', snd:[440,523,659] },
-  { key:'h', kind:'emoji', e:'🥒', name:'돌기해삼', size:0.95, mul:1, w:6, special:true, face:0,
+  { key:'h', kind:'emoji', e:'🥒', name:'돌기해삼', size:0.95, mul:1, w:6, special:true, face:0, anchor:true,
     info:["📍 독도 바닷속 모래와 바위 위에 살아요","🥒 몸에 작은 돌기가 많이 나 있어요"],
     fact:'몸에 작은 돌기가 많아요. 천천히 기어 다녀요.', snd:[330,392,494] },
   { key:'y', kind:'emoji', e:'🪸', name:'유착나무돌산호', size:1.0, mul:1, w:5, special:true, face:0,
     info:["📍 독도 바위에 붙어서 자라는 산호예요","🪸 나무처럼 가지가 여러 갈래로 갈라져요"],
     fact:'바위에 단단히 붙어서 자라요.', snd:[262,330,392] },
-  { key:'m', kind:'emoji', e:'🌿', name:'미역', size:1.0, mul:1, w:7, face:0,
+  { key:'m', kind:'emoji', e:'🌿', name:'미역', size:1.0, mul:1, w:7, face:0, anchor:true,
     info:["📍 독도 바위에 붙어 자라는 바닷말이에요","🐚 소라와 전복이 먹는 먹이예요"],
     fact:'소라와 전복이 먹고 자라는 먹이예요.', snd:[523,587,659] },
   { key:'g', kind:'emoji', e:'🍃', name:'다시마', size:1.0, mul:1, w:6, face:0,
@@ -937,6 +937,7 @@ setInterval(() => {
 
 /* ---------- 물고기 ---------- */
 const fish = [];
+const ANCHOR_Y = 575;                       /* 바닥 자리 (미역·해삼) */
 function makeFish(y, base, sp){
   sp = sp || pickSpecies();
   const g = document.createElementNS(NS, 'g');
@@ -948,6 +949,8 @@ function makeFish(y, base, sp){
     dir: Math.random() < .5 ? -1 : 1,
     get spd(){ return this.speedBase * cfg.speed; }
   };
+  /* 미역·해삼처럼 바닥에 붙어 사는 친구는 바닥에 그대로 있고 살짝 흔들리기만 해요 */
+  if(sp.anchor){ f.y = ANCHOR_Y; f.x = 150 + Math.random() * 700; }
   /* 물고기를 손으로 눌러 고를 수 있습니다 */
   g.addEventListener('pointerdown', e => {
     if(state !== 'idle' || cfg.pick !== 'touch') return;
@@ -966,6 +969,12 @@ function respawnAll(){
 respawnAll();
 
 function drawFish(f){
+  if(f.sp.anchor){                          /* 바닥에 붙어서 살랑살랑 흔들려요 */
+    const sway = Math.sin(f.t * 0.8) * 5;
+    f.el.setAttribute('transform',
+      'translate(' + f.x.toFixed(1) + ',' + f.y.toFixed(1) + ') rotate(' + sway.toFixed(2) + ')');
+    return;
+  }
   const bob = Math.sin(f.t) * 6;
   const flip = f.sp.cut ? 1 : f.dir;        // 사진은 뒤집으면 어색해서 그대로 둡니다
   f.el.setAttribute('transform',
@@ -1174,7 +1183,7 @@ function loop(now){
       f.y += (hookY + 14 - f.y) * 0.18;
     }else if(f === target && state === 'wait'){
       f.x += (ROD_X - f.x) * 0.02;                 // 슬금슬금 다가옵니다
-    }else{
+    }else if(!f.sp.anchor){                  /* 바닥에 붙은 친구는 제자리에 있어요 */
       const slow = (state === 'bite' || state === 'up') ? 0.02 : 0.06;
       f.x += f.dir * f.spd * dt * slow;
       if(f.x < 90){ f.x = 90; f.dir = 1; }
@@ -1278,9 +1287,10 @@ function lower(){
   tell('내려갑니다…');
   beep(320, .18, 'sine', .14);
 
+  const swimmers = fish.filter(f => !f.sp.anchor);       /* 바닥에 붙은 친구에게는 낚싯바늘이 가지 않아요 */
   target = selected
         || (cfg.pick === 'scan' ? fish[scanIdx] : null)
-        || fish.reduce((a,b) => Math.abs(b.x - ROD_X) < Math.abs(a.x - ROD_X) ? b : a);
+        || (swimmers.length ? swimmers : fish).reduce((a,b) => Math.abs(b.x - ROD_X) < Math.abs(a.x - ROD_X) ? b : a);
   selected = null;
   pickEl.setAttribute('opacity', 0);
   mainBtn.textContent = '🎣 낚싯대 내리기';
