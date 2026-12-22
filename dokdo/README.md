@@ -32,7 +32,6 @@
 | 문어 헤엄치는 모습 | cut/octopus.png | CC BY 4.0 | Jerome Huet (Ifremer) | [Poulpe de récif (Octopus cyanea) (Ifremer 00764-87587).jpg](https://commons.wikimedia.org/wiki/File:Poulpe_de_r%C3%A9cif_(Octopus_cyanea)_(Ifremer_00764-87587).jpg) |
 | 성게 | photo/urchin.jpg · cut/urchin.png | CC BY-SA 3.0 | André-Philippe D. Picard | [Face orale oursin vert (Strongylocentrot](https://commons.wikimedia.org/wiki/File:Face_orale_oursin_vert_(Strongylocentrotus_droebachiensis).jpg) |
 | 불가사리 | photo/star.jpg · cut/star.png | CC BY 3.0 | division, CSIRO | [CSIRO ScienceImage 873 Asterias amurensi](https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_873_Asterias_amurensis_Northern_Pacific_Seastar.jpg) |
-| 바다거북 | photo/turtle.jpg · cut/turtle.png | CC BY-SA 3.0 | Brocken Inaglory | [Green turtle swimming in Kona May 2010.j](https://commons.wikimedia.org/wiki/File:Green_turtle_swimming_in_Kona_May_2010.jpg) |
 | 소라 | photo/conch.jpg · cut/conch.png | Public domain | Takahashi | [Turbo cornutus 1.jpg](https://commons.wikimedia.org/wiki/File:Turbo_cornutus_1.jpg) |
 | 전복 | photo/abalone.jpg · cut/abalone.png | Public domain | Jan Delsing | [Haliotis discus.jpg](https://commons.wikimedia.org/wiki/File:Haliotis_discus.jpg) |
 
@@ -45,7 +44,6 @@
 | shrimp.svg | https://openclipart.org/detail/341000/shrimp |
 | octopus.svg | https://openclipart.org/detail/204658/red-cartoon-octopus |
 | conch.svg | https://openclipart.org/detail/254646/conch |
-| turtle.svg | https://openclipart.org/detail/305851/birthday-turtle (글자 지움) |
 | dolldom.svg | https://openclipart.org/detail/354709/angelfish |
 | jari.svg | https://openclipart.org/detail/343027/tropical-fish-isolated |
 | bangeo.svg | https://openclipart.org/detail/340717/simple-big-fish-cartoon |
@@ -53,22 +51,20 @@
 | urchin.svg | https://openclipart.org/detail/354943/urchin |
 
 ## 등장 생물
-독도 바다에 실제로 사는 11종만 나옵니다.
-살오징어·독도새우·돌돔·자리돔·방어·문어·소라·전복·성게·불가사리·바다거북
+독도 바다에 실제로 사는 10종만 나옵니다. (쥐치·바다거북은 독도 기록을 찾지 못해 뺐습니다.)
+살오징어·독도새우·돌돔·자리돔·방어·문어·소라·전복·성게·불가사리
 
 ### 추가 친구 (사진)
 배경이 복잡해서 누끼를 따지 않고, 사진을 **둥근 모서리로 잘라** 헤엄치는 그림(`cut/`)으로 썼습니다. 정보창·도감에는 원본 사진(`photo/`)을 씁니다.
 
 | 생물 | 파일 | 라이선스 | 만든 이 | 원본 |
 |---|---|---|---|---|
-| 쥐치 | photo/jwichi.jpg · cut/jwichi.png | CC BY 4.0 | Izuzuki | [SenUmaduraHagiAd.jpg](https://commons.wikimedia.org/wiki/File:SenUmaduraHagiAd.jpg) (말쥐치 · 같은 쥐치과) |
 | 볼락 | photo/bollak.jpg · cut/bollak.png | CC0 | Scott Loarie | [Sebastes 117865.jpg](https://commons.wikimedia.org/wiki/File:Sebastes_117865.jpg) (볼락속) |
 | 돌기해삼 | photo/haesam.jpg · cut/haesam.png | CC BY-SA 2.0 | harum.koh | [Japan sea animal, Apostichopus japonicus.jpg](https://commons.wikimedia.org/wiki/File:Japan_sea_animal,_Apostichopus_japonicus.jpg) |
 | 유착나무돌산호 | photo/yuchak.jpg · cut/yuchak.png | CC BY 2.0 | arthurmlee1 | [Dendrophyllia.jpg](https://commons.wikimedia.org/wiki/File:Dendrophyllia.jpg) (나무돌산호속) |
 | 미역 | photo/miyeok.jpg · cut/miyeok.png | CC BY 3.0 | division, CSIRO | [CSIRO ScienceImage 867 Undaria pinnatifida](https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_867_Undaria_pinnatifida_Japanese_kelp.jpg) |
 | 다시마 | photo/dasima.jpg · cut/dasima.png | CC0 | freddy an | [Dasima 2.jpg](https://commons.wikimedia.org/wiki/File:Dasima_2.jpg) (말린 다시마) |
 
-- 쥐치 사진은 같은 쥐치과인 **말쥐치**입니다. 쥐치 사진을 찾으면 교체해 주세요.
 - 볼락 사진은 수족관에서 찍은 볼락속 물고기입니다.
 - 돌기해삼·유착나무돌산호·미역·다시마 사진은 같은 종이 아닌 가까운 종일 수 있습니다.
 - 미역·돌기해삼은 바닥에 붙어서 살랑살랑 흔들립니다 (`anchor:true`).
@@ -82,12 +78,11 @@
 지느러미·다리처럼 떨어져 보이는 부분도 큰 덩어리의 8% 이상이면 함께 남깁니다.
 전복·돌돔처럼 바탕이 흰 사진은 '색이 옅고 밝은 곳'을 지우는 방식,
 독도새우처럼 바탕이 푸르거나 어두운 사진은 '붉은 기가 도는 곳만 남기는' 방식을 썼습니다.
-바탕이 물빛인 사진(자리돔·바다거북)은 '물빛과 얼마나 다른 색인지' 로 갈랐습니다.
+바탕이 물빛인 사진(자리돔)은 '물빛과 얼마나 다른 색인지' 로 갈랐습니다.
 
 옆에 다른 생물이 붙어 있어 색만으로는 못 가르는 사진은,
 남길 곳을 **손으로 테두리(다각형)를 그려 정해 두고** 그 안에서만 색으로 갈랐습니다.
 - 자리돔 : 뒤에 있던 다른 자리돔 두 마리가 함께 따여서, 가운데 한 마리만 남도록 테두리를 그림
-- 바다거북 : 머리와 뒷다리가 잘리고 산호가 붙어 있어서, 산호 바닥을 뺀 테두리를 그리고 다시 땀
 - 소라 : 사진에 소라가 세 개라 가장 큰 덩어리 하나만 남김
 - 전복 : 밑에 깔린 그림자가 함께 남아 있어서 밝기 기준을 낮춰 지움
 
