@@ -598,8 +598,8 @@ const ROD_X = 560, REST_Y = 150;
 const DOK = 'dokdo/';
 const SPECIES = [
   { key:'q', kind:'img', img:'squid.svg',   name:'살오징어',   size:1.15, mul:1,   w:11, cut:'squid.png', face:-1,
-    info:["📍 독도 바다에서 가장 많이 잡히는 오징어예요","🦑 다리가 10개예요 (짧은 다리 8 + 긴 팔 2)"],
-    photo:'squid.jpg',   fact:'밤에 불빛을 보고 모여들어요. 독도 오징어가 유명해요.', snd:[392,523,659] },
+    info:["📍 독도 바다에서 가장 많이 잡히는 살오징어예요","🦑 다리가 10개예요 (짧은 다리 8 + 긴 팔 2)"],
+    photo:'squid.jpg',   fact:'밤에 불빛을 보고 모여들어요. 독도 살오징어가 유명해요.', snd:[392,523,659] },
   { key:'r', kind:'img', img:'shrimp.svg',  name:'독도새우',   size:0.95, mul:1,   w:10, cut:'shrimp.png', face:-1,
     info:["📍 독도 깊은 바다에 사는 귀한 새우예요","🦐 다리가 10개예요"],
     photo:'shrimp.jpg',  fact:'도화새우·닭새우·꽃새우를 독도새우라고 불러요.', snd:[523,659,784] },
@@ -632,6 +632,26 @@ const SPECIES = [
   { key:'t', kind:'img', img:'turtle.svg',  name:'바다거북',   size:1.35, mul:2,   w:3, special:true, star:1, cut:'turtle.png', face:-1,
     info:["📍 독도 바다에 가끔 찾아오는 귀한 손님이에요","🐢 지느러미처럼 생긴 다리가 4개예요"],
     photo:'turtle.jpg',  fact:'아주 귀한 손님이에요. 꼭 바다로 놓아 주세요.', snd:[196,262,330,392] },
+
+  /* 아래는 그림(이모지)으로 나오는 친구들입니다. 사진과 누끼가 준비되면 img/cut/photo 를 채워 주세요. */
+  { key:'z', kind:'emoji', e:'🐟', name:'쥐치', size:1.0, mul:1, w:8, face:-1,
+    info:["📍 독도 바닷속 바위 둘레에 살아요","🐟 등에 억센 가시가 있어요"],
+    fact:'등에 억센 가시가 있어요. 조심조심!', snd:[392,494,587] },
+  { key:'v', kind:'emoji', e:'🐠', name:'볼락', size:1.0, mul:1, w:8, face:-1,
+    info:["📍 독도 바위 틈 가까이에 살아요","🐠 눈이 크고 몸빛이 붉은 편이에요"],
+    fact:'바위 틈에 숨어서 살아요.', snd:[440,523,659] },
+  { key:'h', kind:'emoji', e:'🥒', name:'돌기해삼', size:0.95, mul:1, w:6, special:true, face:0,
+    info:["📍 독도 바닷속 모래와 바위 위에 살아요","🥒 몸에 작은 돌기가 많이 나 있어요"],
+    fact:'몸에 작은 돌기가 많아요. 천천히 기어 다녀요.', snd:[330,392,494] },
+  { key:'y', kind:'emoji', e:'🪸', name:'유착나무돌산호', size:1.0, mul:1, w:5, special:true, face:0,
+    info:["📍 독도 바위에 붙어서 자라는 산호예요","🪸 나무처럼 가지가 여러 갈래로 갈라져요"],
+    fact:'바위에 단단히 붙어서 자라요.', snd:[262,330,392] },
+  { key:'m', kind:'emoji', e:'🌿', name:'미역', size:1.0, mul:1, w:7, face:0,
+    info:["📍 독도 바위에 붙어 자라는 바닷말이에요","🐚 소라와 전복이 먹는 먹이예요"],
+    fact:'소라와 전복이 먹고 자라는 먹이예요.', snd:[523,587,659] },
+  { key:'g', kind:'emoji', e:'🍃', name:'다시마', size:1.0, mul:1, w:6, face:0,
+    info:["📍 독도 바닷속 바위에 길게 붙어 자라요","🍃 넓적하고 긴 잎이 물속에서 흔들려요"],
+    fact:'넓적한 잎이 물속에서 흔들려요.', snd:[494,587,659] },
 ];
 const byKey = k => SPECIES.find(s => s.key === k) || SPECIES[0];
 
