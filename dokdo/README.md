@@ -60,7 +60,7 @@
 | 생물 | 파일 | 라이선스 | 만든 이 | 원본 |
 |---|---|---|---|---|
 | 볼락 | photo/bollak.jpg · cut/bollak.png | CC0 | Scott Loarie | [Sebastes 117865.jpg](https://commons.wikimedia.org/wiki/File:Sebastes_117865.jpg) (볼락속) |
-| 돌기해삼 | photo/haesam.jpg · cut/haesam.png | CC BY-SA 2.0 | harum.koh | [Japan sea animal, Apostichopus japonicus.jpg](https://commons.wikimedia.org/wiki/File:Japan_sea_animal,_Apostichopus_japonicus.jpg) |
+| 돌기해삼 | photo/haesam.jpg (정보창 사진) · cut/haesam.png (헤엄치는 그림, 투명 배경) | 사진: CC BY-SA 4.0 · 그림: CC BY 4.0 | 사진: Vyacheslav Bukharov · 그림: DBCLS | 사진: [Sea cucumbers in Primorskiy Oceanarium](https://commons.wikimedia.org/wiki/File:Sea_cucumbers_in_Primorskiy_Oceanarium_(October_2024)-1.jpg) · 그림: [202201 Japanese sea cucumber.svg](https://commons.wikimedia.org/wiki/File:202201_Japanese_sea_cucumber.svg) (마나마코) |
 | 유착나무돌산호 | photo/yuchak.jpg · cut/yuchak.png | CC BY 2.0 | arthurmlee1 | [Dendrophyllia.jpg](https://commons.wikimedia.org/wiki/File:Dendrophyllia.jpg) (나무돌산호속) |
 | 미역 | photo/miyeok.jpg · cut/miyeok.png | CC BY 3.0 | division, CSIRO | [CSIRO ScienceImage 867 Undaria pinnatifida](https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_867_Undaria_pinnatifida_Japanese_kelp.jpg) |
 | 다시마 | photo/dasima.jpg · cut/dasima.png | CC0 | freddy an | [Dasima 2.jpg](https://commons.wikimedia.org/wiki/File:Dasima_2.jpg) (말린 다시마) |
